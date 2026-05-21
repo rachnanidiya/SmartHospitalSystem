@@ -14,6 +14,27 @@ app.config['SECRET_KEY']= "secretkey"
 db.init_app(app)
 migrate = Migrate(app, db)
 
+TIME_SLOTS = [
+
+    "09:00 AM",
+    "09:30 AM",
+
+    "10:00 AM",
+    "10:30 AM",
+
+    "11:00 AM",
+    "11:30 AM",
+
+    "12:00 PM",
+    "12:30 PM",
+
+    "02:00 PM",
+    "02:30 PM",
+
+    "03:00 PM",
+    "03:30 PM"
+]
+
 @app.route("/")
 def home():
     return redirect("/login")
@@ -96,7 +117,6 @@ def add_doctor():
     if request.method == "POST":
 
         name = request.form["name"]
-
         specialization = request.form["specialization"]
 
         doctor = Doctor(
@@ -122,6 +142,221 @@ def doctors():
         doctors=all_doctors
     )
 
+@app.route("/book", methods=["GET", "POST"])
+def book():
+
+    if "user_id" not in session:
+        return redirect("/login")
+
+    doctors = Doctor.query.all()
+
+    selected_doctor = request.args.get("doctor")
+
+    selected_date = request.args.get("date")
+
+    available_slots = TIME_SLOTS.copy()
+
+    # REMOVE BOOKED SLOTS
+    if selected_doctor and selected_date:
+
+        booked_appointments = Appointment.query.filter_by(
+
+            doctor_id=selected_doctor,
+
+            appointment_date=selected_date
+
+        ).all()
+
+        booked_slots = []
+
+        for appointment in booked_appointments:
+
+            booked_slots.append(
+                appointment.appointment_time
+            )
+
+        available_slots = [
+
+            slot for slot in TIME_SLOTS
+
+            if slot not in booked_slots
+        ]
+
+    # FINAL BOOKING
+    if request.method == "POST":
+
+        doctor_id = request.form["doctor"]
+
+        appointment_date = request.form["date"]
+
+        appointment_time = request.form["time"]
+
+        existing_appointment = Appointment.query.filter_by(
+
+            doctor_id=doctor_id,
+
+            appointment_date=appointment_date,
+
+            appointment_time=appointment_time
+
+        ).first()
+
+        if existing_appointment:
+
+            return "Slot Already Booked"
+
+        appointment = Appointment(
+
+            patient_id=session["user_id"],
+
+            doctor_id=doctor_id,
+
+            appointment_date=appointment_date,
+
+            appointment_time=appointment_time,
+
+            status="Pending"
+        )
+
+        db.session.add(appointment)
+
+        db.session.commit()
+
+        return redirect("/appointments")
+
+    return render_template(
+
+        "book.html",
+
+        doctors=doctors,
+
+        slots=available_slots,
+
+        selected_doctor=selected_doctor,
+
+        selected_date=selected_date
+    )
+
+@app.route("/appointments")
+def appointments():
+
+    if "user_id" not in session:
+        return redirect("/login")
+
+    appointments = Appointment.query.filter_by(
+        patient_id=session["user_id"]
+    ).all()
+
+    appointment_data = []
+
+    for appointment in appointments:
+
+        doctor = Doctor.query.get(
+            appointment.doctor_id
+        )
+
+        appointment_data.append({
+
+            "doctor_name": doctor.name,
+
+            "specialization": doctor.specialization,
+
+            "date": appointment.appointment_date,
+
+            "time": appointment.appointment_time,
+
+            "status": appointment.status
+        })
+
+    return render_template(
+        "appointments.html",
+        appointments=appointment_data
+    )
+
+@app.route("/manage-appointments")
+def manage_appointments():
+
+    if "user_id" not in session:
+        return redirect("/login")
+
+    user = User.query.get(session["user_id"])
+
+    if user.role != "admin":
+        return "Access Denied"
+
+    appointments = Appointment.query.all()
+
+    appointment_data = []
+
+    for appointment in appointments:
+
+        patient = User.query.get(
+            appointment.patient_id
+        )
+
+        doctor = Doctor.query.get(
+            appointment.doctor_id
+        )
+
+        appointment_data.append({
+
+            "id": appointment.id,
+
+            "patient_name": patient.name,
+
+            "doctor_name": doctor.name,
+
+            "specialization": doctor.specialization,
+
+            "date": appointment.appointment_date,
+
+            "time": appointment.appointment_time,
+
+            "status": appointment.status
+        })
+
+    return render_template(
+        "manage_appointments.html",
+        appointments=appointment_data
+    )
+
+@app.route("/approve/<int:id>")
+def approve(id):
+
+    if "user_id" not in session:
+        return redirect("/login")
+
+    user = User.query.get(session["user_id"])
+
+    if user.role != "admin":
+        return "Access Denied"
+
+    appointment = Appointment.query.get(id)
+
+    appointment.status = "Approved"
+
+    db.session.commit()
+
+    return redirect("/manage-appointments")
+
+@app.route("/reject/<int:id>")
+def reject(id):
+
+    if "user_id" not in session:
+        return redirect("/login")
+
+    user = User.query.get(session["user_id"])
+
+    if user.role != "admin":
+        return "Access Denied"
+
+    appointment = Appointment.query.get(id)
+
+    appointment.status = "Rejected"
+
+    db.session.commit()
+
+    return redirect("/manage-appointments")
 
 if __name__ == "__main__":
     

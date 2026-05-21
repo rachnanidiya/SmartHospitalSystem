@@ -1,0 +1,59 @@
+{% extends 'base.html' %}
+
+{% block content %}
+
+<h2>Manage Appointments</h2>
+
+{% for appointment in appointments %}
+
+<div style="
+padding:15px;
+border:1px solid gray;
+margin-top:15px;
+border-radius:10px;
+">
+
+    <h3>
+        {{appointment.patient_name}}
+    </h3>
+
+    <p>
+        Doctor:
+        {{appointment.doctor_name}}
+    </p>
+
+    <p>
+        Specialization:
+        {{appointment.specialization}}
+    </p>
+
+    <p>
+        Date:
+        {{appointment.date}}
+    </p>
+
+    <p>
+        Time:
+        {{appointment.time}}
+    </p>
+
+    <p>
+        Status:
+        {{appointment.status}}
+    </p>
+
+    <a href="/approve/{{appointment.id}}">
+        Approve
+    </a>
+
+    <br><br>
+
+    <a href="/reject/{{appointment.id}}">
+        Reject
+    </a>
+
+</div>
+
+{% endfor %}
+
+{% endblock %}
