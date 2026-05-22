@@ -52,3 +52,25 @@ class Appointment(db.Model):
         db.String(20),
         default="Pending"
     )
+    token_number = db.Column(db.Integer)
+
+class QueueStatus(db.Model):
+
+    id = db.Column(
+        db.Integer,
+        primary_key=True
+    )
+
+    doctor_id = db.Column(
+        db.Integer,
+        db.ForeignKey('doctor.id')
+    )
+
+    appointment_date = db.Column(
+        db.String(50)
+    )
+
+    current_token = db.Column(
+        db.Integer,
+        default=0
+    )

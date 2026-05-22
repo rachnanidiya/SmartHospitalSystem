@@ -14,28 +14,65 @@ border-radius:10px;
 ">
 
     <h3>
+
         {{appointment.doctor_name}}
+
     </h3>
 
     <p>
+
         Specialization:
         {{appointment.specialization}}
+
     </p>
 
     <p>
+
         Date:
         {{appointment.date}}
+
     </p>
 
     <p>
+
         Time:
         {{appointment.time}}
+
     </p>
 
     <p>
+
         Status:
         {{appointment.status}}
+
     </p>
+
+    <p>
+
+        Your Token:
+        {{appointment.token}}
+
+    </p>
+
+    <p>
+
+        Current Running Token:
+        {{appointment.current_token}}
+
+    </p>
+
+    <p>
+
+        Patients Ahead:
+        {{appointment.patients_ahead}}
+
+    </p>
+
+    <a href="/cancel/{{appointment.id}}">
+
+        Cancel Appointment
+
+    </a>
 
 </div>
 

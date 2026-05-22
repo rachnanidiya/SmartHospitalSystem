@@ -1,15 +1,14 @@
 from flask import Flask, render_template, redirect,request,session
 from flask_sqlalchemy import SQLAlchemy
-from models import db,User, Doctor, Appointment
+from models import db,User, Doctor, Appointment, QueueStatus
 from flask_migrate import Migrate
+from flask import jsonify
 
 app = Flask(__name__)
 
 app.config['SQLALCHEMY_DATABASE_URI'] = "sqlite:///hospital.db"
 app.config['SQLALCHEMY_TRACK_MODIFICATIONS'] = False
 app.config['SECRET_KEY']= "secretkey"
-
-
 
 db.init_app(app)
 migrate = Migrate(app, db)
@@ -205,6 +204,17 @@ def book():
 
             return "Slot Already Booked"
 
+        # TOKEN LOGIC
+        total_appointments = Appointment.query.filter_by(
+
+            doctor_id=doctor_id,
+
+            appointment_date=appointment_date
+
+        ).count()
+
+        next_token = total_appointments + 1
+
         appointment = Appointment(
 
             patient_id=session["user_id"],
@@ -215,7 +225,9 @@ def book():
 
             appointment_time=appointment_time,
 
-            status="Pending"
+            status="Pending",
+
+            token_number=next_token
         )
 
         db.session.add(appointment)
@@ -236,26 +248,82 @@ def book():
 
         selected_date=selected_date
     )
-
 @app.route("/appointments")
 def appointments():
 
     if "user_id" not in session:
         return redirect("/login")
 
-    appointments = Appointment.query.filter_by(
+    user_appointments = Appointment.query.filter_by(
         patient_id=session["user_id"]
     ).all()
 
     appointment_data = []
 
-    for appointment in appointments:
+    for appointment in user_appointments:
 
         doctor = Doctor.query.get(
             appointment.doctor_id
         )
 
+        # GET ALL APPOINTMENTS
+        all_appointments = Appointment.query.filter_by(
+
+            doctor_id=appointment.doctor_id,
+
+            appointment_date=appointment.appointment_date
+
+        ).order_by(
+
+            Appointment.appointment_time
+
+        ).all()
+
+        # GENERATE TOKENS BASED ON TIME ORDER
+        token_number = 1
+
+        for index, appt in enumerate(all_appointments):
+
+            if appt.id == appointment.id:
+
+                token_number = index + 1
+
+        # FIND CURRENT QUEUE
+        queue = QueueStatus.query.filter_by(
+
+            doctor_id=appointment.doctor_id,
+
+            appointment_date=appointment.appointment_date
+
+        ).first()
+
+        current_token = 0
+
+        if queue:
+
+            current_token = queue.current_token
+
+        # PATIENTS AHEAD
+        patients_ahead = (
+
+            token_number
+
+            -
+
+            current_token
+
+            -
+
+            1
+        )
+
+        if patients_ahead < 0:
+
+            patients_ahead = 0
+
         appointment_data.append({
+
+            "id": appointment.id,
 
             "doctor_name": doctor.name,
 
@@ -265,14 +333,21 @@ def appointments():
 
             "time": appointment.appointment_time,
 
-            "status": appointment.status
+            "status": appointment.status,
+
+            "token": token_number,
+
+            "current_token": current_token,
+
+            "patients_ahead": patients_ahead
         })
 
     return render_template(
+
         "appointments.html",
+
         appointments=appointment_data
     )
-
 @app.route("/manage-appointments")
 def manage_appointments():
 
@@ -312,12 +387,14 @@ def manage_appointments():
 
             "time": appointment.appointment_time,
 
-            "status": appointment.status
+            "status": appointment.status,
+            "doctor_id": appointment.doctor_id
         })
 
     return render_template(
         "manage_appointments.html",
         appointments=appointment_data
+        
     )
 
 @app.route("/approve/<int:id>")
@@ -358,6 +435,70 @@ def reject(id):
 
     return redirect("/manage-appointments")
 
+@app.route("/cancel/<int:id>")
+def cancel(id):
+
+    if "user_id" not in session:
+        return redirect("/login")
+
+    appointment = Appointment.query.get(id)
+
+    # SECURITY CHECK
+    if appointment.patient_id != session["user_id"]:
+        return "Access Denied"
+
+    db.session.delete(appointment)
+
+    db.session.commit()
+
+    return redirect("/appointments")
+
+@app.route("/queue-control/<int:doctor_id>/<date>")
+
+def queue_control(doctor_id, date):
+
+    if "user_id" not in session:
+        return redirect("/login")
+
+    user = User.query.get(
+        session["user_id"]
+    )
+
+    if user.role != "admin":
+
+        return "Access Denied"
+
+    # FIND EXISTING QUEUE
+    queue = QueueStatus.query.filter_by(
+
+        doctor_id=doctor_id,
+
+        appointment_date=date
+
+    ).first()
+
+    # CREATE IF NOT EXISTS
+    if not queue:
+
+        queue = QueueStatus(
+
+            doctor_id=doctor_id,
+
+            appointment_date=date,
+
+            current_token=0
+        )
+
+        db.session.add(queue)
+
+        db.session.commit()
+
+    # MOVE QUEUE FORWARD
+    queue.current_token += 1
+
+    db.session.commit()
+
+    return redirect("/manage-appointments")
 if __name__ == "__main__":
     
     app.run(debug=True)
