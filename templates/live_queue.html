@@ -1,0 +1,59 @@
+{% extends 'base.html' %}
+
+{% block content %}
+
+<h1 class="text-center mb-5">
+
+    Live Queue Status
+
+</h1>
+
+<div class="row">
+
+{% for queue in queues %}
+
+<div class="col-md-6">
+
+    <div class="card shadow-lg mb-4">
+
+        <div class="card-body text-center">
+
+            <h3 class="mb-3">
+
+                Dr. {{queue.doctor_name}}
+
+            </h3>
+
+            <p>
+
+                Date:
+                {{queue.date}}
+
+            </p>
+
+            <h5 class="text-muted">
+
+                NOW SERVING
+
+            </h5>
+
+            <h1 style="
+            font-size:70px;
+            font-weight:bold;
+            ">
+
+                {{queue.current_token}}
+
+            </h1>
+
+        </div>
+
+    </div>
+
+</div>
+
+{% endfor %}
+
+</div>
+
+{% endblock %}

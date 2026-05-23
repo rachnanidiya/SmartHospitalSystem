@@ -2,80 +2,124 @@
 
 {% block content %}
 
-<h2>My Appointments</h2>
+<h2 class="mb-4">
+
+    My Appointments
+
+</h2>
+
+<div class="row">
 
 {% for appointment in appointments %}
 
-<div style="
-padding:15px;
-border:1px solid gray;
-margin-top:15px;
-border-radius:10px;
-">
+<div class="col-md-6">
 
-    <h3>
+    <div class="card shadow border-0 mb-4">
 
-        {{appointment.doctor_name}}
+        <div class="card-body">
 
-    </h3>
+            <h4 class="mb-3">
 
-    <p>
+                Dr. {{appointment.doctor_name}}
 
-        Specialization:
-        {{appointment.specialization}}
+            </h4>
 
-    </p>
+            <p>
 
-    <p>
+                <strong>Specialization:</strong>
+                {{appointment.specialization}}
 
-        Date:
-        {{appointment.date}}
+            </p>
 
-    </p>
+            <p>
 
-    <p>
+                <strong>Date:</strong>
+                {{appointment.date}}
 
-        Time:
-        {{appointment.time}}
+            </p>
 
-    </p>
+            <p>
 
-    <p>
+                <strong>Time:</strong>
+                {{appointment.time}}
 
-        Status:
-        {{appointment.status}}
+            </p>
 
-    </p>
+            <!-- STATUS -->
 
-    <p>
+            {% if appointment.status == "Approved" %}
 
-        Your Token:
-        {{appointment.token}}
+                <span class="badge bg-success">
 
-    </p>
+                    {{appointment.status}}
 
-    <p>
+                </span>
 
-        Current Running Token:
-        {{appointment.current_token}}
+            {% elif appointment.status == "Pending" %}
 
-    </p>
+                <span class="badge bg-warning text-dark">
 
-    <p>
+                    {{appointment.status}}
 
-        Patients Ahead:
-        {{appointment.patients_ahead}}
+                </span>
 
-    </p>
+            {% elif appointment.status == "Rejected" %}
 
-    <a href="/cancel/{{appointment.id}}">
+                <span class="badge bg-danger">
 
-        Cancel Appointment
+                    {{appointment.status}}
 
-    </a>
+                </span>
+
+            {% endif %}
+
+            <hr>
+
+            <p>
+
+                <strong>Your Token:</strong>
+                {{appointment.token}}
+
+            </p>
+
+            <p>
+
+                <strong>Current Token:</strong>
+                {{appointment.current_token}}
+
+            </p>
+
+            <p>
+
+                <strong>Patients Ahead:</strong>
+                {{appointment.patients_ahead}}
+
+            </p>
+
+            <p>
+
+                <strong>Estimated Wait:</strong>
+                {{appointment.estimated_wait}} mins
+
+            </p>
+
+            <a
+                href="/cancel/{{appointment.id}}"
+                class="btn btn-danger"
+            >
+
+                Cancel Appointment
+
+            </a>
+
+        </div>
+
+    </div>
 
 </div>
 
 {% endfor %}
+
+</div>
 
 {% endblock %}

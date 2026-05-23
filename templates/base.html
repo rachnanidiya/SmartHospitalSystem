@@ -1,62 +1,83 @@
 <!DOCTYPE html>
-<html>
+<html lang="en">
+
 <head>
 
-    <title>Smart Hospital</title>
+    <meta charset="UTF-8">
 
-    <style>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
-        body{
-            font-family: Arial;
-            background:#f4f4f4;
-            margin:0;
-            padding:0;
-        }
+    <title>
 
-        nav{
-            background:#0077cc;
-            color:white;
-            padding:15px;
-        }
+        Smart Hospital
 
-        .container{
-            width:40%;
-            margin:auto;
-            background:white;
-            margin-top:40px;
-            padding:30px;
-            border-radius:10px;
-        }
+    </title>
 
-        input{
-            width:100%;
-            padding:10px;
-            margin-top:10px;
-        }
-
-        button{
-            margin-top:15px;
-            padding:10px 20px;
-            background:#0077cc;
-            color:white;
-            border:none;
-            cursor:pointer;
-        }
-
-        a{
-            text-decoration:none;
-        }
-
-    </style>
+    <link
+        href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css"
+        rel="stylesheet"
+    >
 
 </head>
-<body>
 
-    <nav>
-        <h2>Smart Hospital System</h2>
+<body style="background-color:#f4f6f9;">
+
+    <!-- NAVBAR -->
+
+    <nav class="navbar navbar-expand-lg navbar-dark bg-dark">
+
+        <div class="container">
+
+            <a class="navbar-brand fw-bold" href="/dashboard">
+
+                Smart Hospital
+
+            </a>
+
+            <div class="d-flex">
+
+                {% if session.get("user_id") %}
+
+                    <a
+                        href="/dashboard"
+                        class="btn btn-outline-light me-2"
+                    >
+
+                        Dashboard
+
+                    </a>
+
+                    <a
+                        href="/logout"
+                        class="btn btn-danger"
+                    >
+
+                        Logout
+
+                    </a>
+
+                {% endif %}
+
+            </div>
+
+        </div>
+
     </nav>
 
-    <div class="container">
+    <!-- MAIN -->
+
+    <div class="container mt-4">
+
+        <!-- BACK BUTTON -->
+
+        <button
+            onclick="history.back()"
+            class="btn btn-secondary mb-4"
+        >
+
+            ← Back
+
+        </button>
 
         {% block content %}
 
@@ -65,4 +86,5 @@
     </div>
 
 </body>
+
 </html>

@@ -81,6 +81,7 @@ def login():
 
             session["user_id"] = user.id
             session["user_name"] = user.name
+            session["role"] = user.role
 
             return redirect("/dashboard")
 
@@ -339,7 +340,8 @@ def appointments():
 
             "current_token": current_token,
 
-            "patients_ahead": patients_ahead
+            "patients_ahead": patients_ahead,
+            "estimated_wait": patients_ahead * 10
         })
 
     return render_template(
@@ -454,7 +456,6 @@ def cancel(id):
     return redirect("/appointments")
 
 @app.route("/queue-control/<int:doctor_id>/<date>")
-
 def queue_control(doctor_id, date):
 
     if "user_id" not in session:
@@ -465,10 +466,9 @@ def queue_control(doctor_id, date):
     )
 
     if user.role != "admin":
-
         return "Access Denied"
 
-    # FIND EXISTING QUEUE
+    # FIND QUEUE
     queue = QueueStatus.query.filter_by(
 
         doctor_id=doctor_id,
@@ -477,7 +477,7 @@ def queue_control(doctor_id, date):
 
     ).first()
 
-    # CREATE IF NOT EXISTS
+    # CREATE QUEUE
     if not queue:
 
         queue = QueueStatus(
@@ -493,12 +493,81 @@ def queue_control(doctor_id, date):
 
         db.session.commit()
 
-    # MOVE QUEUE FORWARD
+    # GET APPROVED APPOINTMENTS
+    appointments = Appointment.query.filter_by(
+
+        doctor_id=doctor_id,
+
+        appointment_date=date,
+
+        status="Approved"
+
+    ).order_by(
+
+        Appointment.appointment_time
+
+    ).all()
+
+    # STOP IF NO PATIENTS
+    if len(appointments) == 0:
+
+        return redirect("/manage-appointments")
+
+    # COMPLETE FIRST PATIENT
+    appointment = appointments[0]
+
+    appointment.status = "Completed"
+
+    # MOVE QUEUE
     queue.current_token += 1
 
     db.session.commit()
 
     return redirect("/manage-appointments")
+from datetime import date
+
+@app.route("/live-queue")
+def live_queue():
+
+    queues = QueueStatus.query.all()
+
+    queue_data = []
+
+    today = str(date.today())
+
+    for queue in queues:
+
+        doctor = Doctor.query.get(
+            queue.doctor_id
+        )
+
+        # SKIP INVALID DOCTORS
+        if not doctor:
+            continue
+
+        # SKIP OLD QUEUES
+        if queue.appointment_date < today:
+            continue
+
+        # SKIP UNUSED QUEUES
+        if queue.current_token == 0:
+            continue
+
+        queue_data.append({
+
+            "doctor_name": doctor.name,
+
+            "date": queue.appointment_date,
+
+            "current_token": queue.current_token
+        })
+
+    return render_template(
+
+        "live_queue.html",
+
+        queues=queue_data
+    )
 if __name__ == "__main__":
     
     app.run(debug=True)

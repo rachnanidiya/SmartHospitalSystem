@@ -2,63 +2,140 @@
 
 {% block content %}
 
-<h2>Manage Appointments</h2>
+<h2 class="mb-4">
+
+    Manage Appointments
+
+</h2>
+
+<div class="row">
+
+{% set shown_queues = [] %}
 
 {% for appointment in appointments %}
 
-<div style="
-padding:15px;
-border:1px solid gray;
-margin-top:15px;
-border-radius:10px;
-">
+    {% if appointment.status != "Rejected"
+       and appointment.status != "Completed" %}
 
-    <h3>
-        {{appointment.patient_name}}
-    </h3>
+    <div class="col-md-6">
 
-    <p>
-        Doctor:
-        {{appointment.doctor_name}}
-    </p>
+        <div class="card shadow border-0 mb-4">
 
-    <p>
-        Specialization:
-        {{appointment.specialization}}
-    </p>
+            <div class="card-body">
 
-    <p>
-        Date:
-        {{appointment.date}}
-    </p>
+                <h4>
 
-    <p>
-        Time:
-        {{appointment.time}}
-    </p>
+                    {{appointment.patient_name}}
 
-    <p>
-        Status:
-        {{appointment.status}}
-    </p>
+                </h4>
 
-    <a href="/approve/{{appointment.id}}">
-        Approve
-    </a>
+                <p>
 
-    <br><br>
+                    <strong>Doctor:</strong>
+                    Dr. {{appointment.doctor_name}}
 
-    <a href="/reject/{{appointment.id}}">
-        Reject
-    </a>
+                </p>
 
-    <a href="/queue-control/{{appointment.doctor_id}}/{{appointment.date}}">
+                <p>
 
-    Next Patient
+                    <strong>Specialization:</strong>
+                    {{appointment.specialization}}
 
-</a>
-</div>
+                </p>
+
+                <p>
+
+                    <strong>Date:</strong>
+                    {{appointment.date}}
+
+                </p>
+
+                <p>
+
+                    <strong>Time:</strong>
+                    {{appointment.time}}
+
+                </p>
+
+                <!-- STATUS -->
+
+                {% if appointment.status == "Approved" %}
+
+                    <span class="badge bg-success">
+
+                        Approved
+
+                    </span>
+
+                {% else %}
+
+                    <span class="badge bg-warning text-dark">
+
+                        Pending
+
+                    </span>
+
+                {% endif %}
+
+                <hr>
+
+                <!-- PENDING ACTIONS -->
+
+                {% if appointment.status == "Pending" %}
+
+                    <a
+                        href="/approve/{{appointment.id}}"
+                        class="btn btn-success"
+                    >
+
+                        Approve
+
+                    </a>
+
+                    <a
+                        href="/reject/{{appointment.id}}"
+                        class="btn btn-danger"
+                    >
+
+                        Reject
+
+                    </a>
+
+                {% endif %}
+
+                <!-- SHOW NEXT PATIENT ONLY ONCE -->
+
+                {% set queue_key =
+                    appointment.doctor_id|string
+                    + appointment.date|string
+                %}
+
+                {% if appointment.status == "Approved"
+                   and queue_key not in shown_queues %}
+
+                    <a
+                        href="/queue-control/{{appointment.doctor_id}}/{{appointment.date}}"
+                        class="btn btn-primary"
+                    >
+
+                        Next Patient
+
+                    </a>
+
+                    {% set _ = shown_queues.append(queue_key) %}
+
+                {% endif %}
+
+            </div>
+
+        </div>
+
+    </div>
+
+    {% endif %}
 
 {% endfor %}
+
+</div>
 
 {% endblock %}
