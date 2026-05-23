@@ -1,125 +1,71 @@
-{% extends 'base.html' %}
+{% extends 'base.html' %} {% block content %}
 
-{% block content %}
-
-<h2 class="mb-4">
-
-    My Appointments
-
-</h2>
+<h1 class="page-title">My Appointments</h1>
 
 <div class="row">
+  {% for appointment in appointments %}
 
-{% for appointment in appointments %}
+  <div class="col-md-6">
+    <div class="glass-card p-4 mb-4">
+      <h3>Dr. {{appointment.doctor_name}}</h3>
 
-<div class="col-md-6">
+      <p class="text-muted">{{appointment.specialization}}</p>
 
-    <div class="card shadow border-0 mb-4">
+      <hr />
 
-        <div class="card-body">
+      <p>
+        <strong>Date:</strong>
+        {{appointment.date}}
+      </p>
 
-            <h4 class="mb-3">
+      <p>
+        <strong>Time:</strong>
+        {{appointment.time}}
+      </p>
 
-                Dr. {{appointment.doctor_name}}
+      <p>
+        <strong>Token:</strong>
+        {{appointment.token}}
+      </p>
 
-            </h4>
+      <p>
+        <strong>Current Token:</strong>
+        {{appointment.current_token}}
+      </p>
 
-            <p>
+      <p>
+        <strong>Patients Ahead:</strong>
+        {{appointment.patients_ahead}}
+      </p>
 
-                <strong>Specialization:</strong>
-                {{appointment.specialization}}
+      <p>
+        <strong>Estimated Wait:</strong>
+        {{appointment.estimated_wait}} mins
+      </p>
 
-            </p>
+      {% if appointment.status == "Approved" %}
 
-            <p>
+      <span class="badge bg-success"> Approved </span>
 
-                <strong>Date:</strong>
-                {{appointment.date}}
+      {% elif appointment.status == "Pending" %}
 
-            </p>
+      <span class="badge bg-warning text-dark"> Pending </span>
 
-            <p>
+      {% elif appointment.status == "Rejected" %}
 
-                <strong>Time:</strong>
-                {{appointment.time}}
+      <span class="badge bg-danger"> Rejected </span>
 
-            </p>
+      {% endif %}
 
-            <!-- STATUS -->
+      <hr />
 
-            {% if appointment.status == "Approved" %}
-
-                <span class="badge bg-success">
-
-                    {{appointment.status}}
-
-                </span>
-
-            {% elif appointment.status == "Pending" %}
-
-                <span class="badge bg-warning text-dark">
-
-                    {{appointment.status}}
-
-                </span>
-
-            {% elif appointment.status == "Rejected" %}
-
-                <span class="badge bg-danger">
-
-                    {{appointment.status}}
-
-                </span>
-
-            {% endif %}
-
-            <hr>
-
-            <p>
-
-                <strong>Your Token:</strong>
-                {{appointment.token}}
-
-            </p>
-
-            <p>
-
-                <strong>Current Token:</strong>
-                {{appointment.current_token}}
-
-            </p>
-
-            <p>
-
-                <strong>Patients Ahead:</strong>
-                {{appointment.patients_ahead}}
-
-            </p>
-
-            <p>
-
-                <strong>Estimated Wait:</strong>
-                {{appointment.estimated_wait}} mins
-
-            </p>
-
-            <a
-                href="/cancel/{{appointment.id}}"
-                class="btn btn-danger"
-            >
-
-                Cancel Appointment
-
-            </a>
-
-        </div>
-
+      <a href="/cancel/{{appointment.id}}" class="btn btn-danger">
+        Cancel Appointment
+      </a>
     </div>
+  </div>
 
-</div>
-
-{% endfor %}
-
+  {% endfor %}
 </div>
 
 {% endblock %}

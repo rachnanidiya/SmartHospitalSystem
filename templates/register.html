@@ -1,36 +1,48 @@
-{% extends 'base.html' %}
+{% extends 'base.html' %} {% block content %}
 
-{% block content %}
+<div class="row justify-content-center">
+  <div class="col-md-5">
+    <div class="glass-card p-5">
+      <h1 class="text-center mb-4">Register</h1>
 
-<h2>Register</h2>
+      <form method="POST">
+        <div class="mb-4">
+          <label class="form-label"> Name </label>
 
-<form method="POST">
+          <input
+            type="text"
+            name="name"
+            class="form-control form-control-lg"
+            required
+          />
+        </div>
 
-    <input type="text"
-           name="name"
-           placeholder="Enter Name"
-           required>
+        <div class="mb-4">
+          <label class="form-label"> Email </label>
 
-    <input type="email"
-           name="email"
-           placeholder="Enter Email"
-           required>
+          <input
+            type="email"
+            name="email"
+            class="form-control form-control-lg"
+            required
+          />
+        </div>
 
-    <input type="password"
-           name="password"
-           placeholder="Enter Password"
-           required>
+        <div class="mb-4">
+          <label class="form-label"> Password </label>
 
-    <button type="submit">
-        Register
-    </button>
+          <input
+            type="password"
+            name="password"
+            class="form-control form-control-lg"
+            required
+          />
+        </div>
 
-</form>
-
-<br>
-
-<a href="/login">
-    Already have account?
-</a>
+        <button class="btn btn-primary w-100">Register</button>
+      </form>
+    </div>
+  </div>
+</div>
 
 {% endblock %}

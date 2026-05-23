@@ -1,90 +1,154 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
+  <head>
+    <meta charset="UTF-8" />
 
-<head>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 
-    <meta charset="UTF-8">
-
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-
-    <title>
-
-        Smart Hospital
-
-    </title>
+    <title>Smart Hospital</title>
 
     <link
-        href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css"
-        rel="stylesheet"
-    >
+      href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css"
+      rel="stylesheet"
+    />
 
-</head>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
 
-<body style="background-color:#f4f6f9;">
+    <link
+      href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
 
-    <!-- NAVBAR -->
+    <style>
+      * {
+        font-family: "Poppins", sans-serif;
+      }
 
-    <nav class="navbar navbar-expand-lg navbar-dark bg-dark">
+      body {
+        background: linear-gradient(135deg, #eff6ff, #f8fafc);
 
-        <div class="container">
+        min-height: 100vh;
+      }
 
-            <a class="navbar-brand fw-bold" href="/dashboard">
+      .navbar {
+        background: linear-gradient(90deg, #1e3a8a, #2563eb);
 
-                Smart Hospital
+        padding: 15px 0;
+      }
 
-            </a>
+      .navbar-brand {
+        font-size: 28px;
+        font-weight: 700;
+        letter-spacing: 1px;
+      }
 
-            <div class="d-flex">
+      .main-container {
+        padding-top: 40px;
+        padding-bottom: 40px;
+      }
 
-                {% if session.get("user_id") %}
+      .glass-card {
+        background: rgba(255, 255, 255, 0.75);
 
-                    <a
-                        href="/dashboard"
-                        class="btn btn-outline-light me-2"
-                    >
+        backdrop-filter: blur(12px);
 
-                        Dashboard
+        border-radius: 24px;
 
-                    </a>
+        border: 1px solid rgba(255, 255, 255, 0.3);
 
-                    <a
-                        href="/logout"
-                        class="btn btn-danger"
-                    >
+        box-shadow: 0 8px 30px rgba(0, 0, 0, 0.08);
 
-                        Logout
+        transition: 0.3s;
+      }
 
-                    </a>
+      .glass-card:hover {
+        transform: translateY(-5px);
 
-                {% endif %}
+        box-shadow: 0 15px 40px rgba(37, 99, 235, 0.15);
+      }
 
-            </div>
+      .page-title {
+        font-size: 48px;
 
+        font-weight: 700;
+
+        color: #0f172a;
+
+        margin-bottom: 40px;
+      }
+
+      .btn-primary {
+        background: #2563eb;
+        border: none;
+        border-radius: 12px;
+        padding: 12px 22px;
+        font-weight: 500;
+      }
+
+      .btn-success {
+        border-radius: 12px;
+        padding: 12px 22px;
+      }
+
+      .btn-danger {
+        border-radius: 12px;
+        padding: 12px 22px;
+      }
+
+      .btn-warning {
+        border-radius: 12px;
+        padding: 12px 22px;
+      }
+
+      .btn-secondary {
+        border-radius: 12px;
+      }
+
+      .badge {
+        padding: 10px 14px;
+
+        border-radius: 12px;
+
+        font-size: 14px;
+      }
+
+      .token-number {
+        font-size: 70px;
+
+        font-weight: 700;
+
+        color: #2563eb;
+      }
+
+      .back-btn {
+        margin-bottom: 25px;
+      }
+    </style>
+  </head>
+
+  <body>
+    <nav class="navbar navbar-expand-lg navbar-dark">
+      <div class="container">
+        <a class="navbar-brand" href="/dashboard"> Smart Hospital </a>
+
+        {% if session.get("user_id") %}
+
+        <div>
+          <a href="/dashboard" class="btn btn-light me-2"> Dashboard </a>
+
+          <a href="/logout" class="btn btn-danger"> Logout </a>
         </div>
 
+        {% endif %}
+      </div>
     </nav>
 
-    <!-- MAIN -->
+    <div class="container main-container">
+      <button onclick="history.back()" class="btn btn-secondary back-btn">
+        ← Back
+      </button>
 
-    <div class="container mt-4">
-
-        <!-- BACK BUTTON -->
-
-        <button
-            onclick="history.back()"
-            class="btn btn-secondary mb-4"
-        >
-
-            ← Back
-
-        </button>
-
-        {% block content %}
-
-        {% endblock %}
-
+      {% block content %} {% endblock %}
     </div>
-
-</body>
-
+  </body>
 </html>

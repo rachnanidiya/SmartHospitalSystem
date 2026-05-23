@@ -1,91 +1,82 @@
-{% extends 'base.html' %}
+{% extends 'base.html' %} {% block content %}
 
-{% block content %}
+<h1 class="page-title">Book Appointment</h1>
 
-<h2>Book Appointment</h2>
+<div class="glass-card p-5">
+  <!-- FILTER FORM -->
 
-<!-- CHECK AVAILABLE SLOTS -->
+  <form method="GET">
+    <div class="mb-4">
+      <label class="form-label"> Select Doctor </label>
 
-<form method="GET">
-
-    <label>Select Doctor</label>
-
-    <select name="doctor">
+      <select name="doctor" class="form-select form-select-lg" required>
+        <option value="">Choose Doctor</option>
 
         {% for doctor in doctors %}
 
-        <option value="{{doctor.id}}">
+       <option
+    value="{{doctor.id}}"
 
-            {{doctor.name}} -
-            {{doctor.specialization}}
-
+    {% if selected_doctor == doctor.id %}
+        selected
+    {% endif %}
+>
+          Dr. {{doctor.name}} - {{doctor.specialization}}
         </option>
 
         {% endfor %}
+      </select>
+    </div>
 
-    </select>
+    <div class="mb-4">
+      <label class="form-label"> Appointment Date </label>
 
-    <br><br>
+      <input
+        type="date"
+        name="date"
+        class="form-control form-control-lg"
+        value="{{selected_date}}"
+        required
+      />
+    </div>
 
-    <label>Select Date</label>
+    <button class="btn btn-primary">Check Available Slots</button>
+  </form>
 
-    <input type="date"
-           name="date"
-           required>
+  <hr class="my-5" />
 
-    <br><br>
 
-    <button type="submit">
+  {% if selected_doctor and selected_date %}
 
-        Check Available Slots
+  <form method="POST">
+    <input type="hidden" name="doctor" value="{{selected_doctor}}" />
 
-    </button>
+    <input type="hidden" name="date" value="{{selected_date}}" />
 
-</form>
+    <div class="mb-4">
+      <label class="form-label"> Available Time Slots </label>
 
-<hr>
-
-<!-- FINAL BOOKING -->
-
-<form method="POST">
-
-    <input type="hidden"
-           name="doctor"
-           value="{{selected_doctor}}">
-
-    <input type="hidden"
-           name="date"
-           value="{{selected_date}}">
-
-    <p>
-        Selected Date:
-        {{selected_date}}
-    </p>
-
-    <label>Select Available Slot</label>
-
-    <select name="time">
-
+      <select name="time" class="form-select form-select-lg" required>
         {% for slot in slots %}
 
-        <option value="{{slot}}">
-
-            {{slot}}
-
-        </option>
+        <option value="{{slot}}">{{slot}}</option>
 
         {% endfor %}
+      </select>
+    </div>
 
-    </select>
+    {% if slots|length == 0 %}
 
-    <br><br>
+    <div class="alert alert-danger">No slots available for this date.</div>
 
-    <button type="submit">
+    {% else %}
 
-        Confirm Appointment
+    <button class="btn btn-success">Confirm Booking</button>
 
-    </button>
+    {% endif %}
+  </form>
 
-</form>
+  {% endif %}
+</div>
 
 {% endblock %}

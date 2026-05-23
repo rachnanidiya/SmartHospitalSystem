@@ -1,141 +1,64 @@
-{% extends 'base.html' %}
+{% extends 'base.html' %} {% block content %}
 
-{% block content %}
-
-<h2 class="mb-4">
-
-    Manage Appointments
-
-</h2>
+<h1 class="page-title">Manage Appointments</h1>
 
 <div class="row">
+  {% for appointment in appointments %} {% if appointment.status != "Completed"
+  and appointment.status != "Rejected" %}
 
-{% set shown_queues = [] %}
+  <div class="col-md-6">
+    <div class="glass-card p-4 mb-4">
+      <h3>{{appointment.patient_name}}</h3>
 
-{% for appointment in appointments %}
+      <p>
+        <strong>Doctor:</strong>
+        Dr. {{appointment.doctor_name}}
+      </p>
 
-    {% if appointment.status != "Rejected"
-       and appointment.status != "Completed" %}
+      <p>
+        <strong>Date:</strong>
+        {{appointment.date}}
+      </p>
 
-    <div class="col-md-6">
+      <p>
+        <strong>Time:</strong>
+        {{appointment.time}}
+      </p>
 
-        <div class="card shadow border-0 mb-4">
+      {% if appointment.status == "Approved" %}
 
-            <div class="card-body">
+      <span class="badge bg-success"> Approved </span>
 
-                <h4>
+      {% else %}
 
-                    {{appointment.patient_name}}
+      <span class="badge bg-warning text-dark"> Pending </span>
 
-                </h4>
+      {% endif %}
 
-                <p>
+      <hr />
 
-                    <strong>Doctor:</strong>
-                    Dr. {{appointment.doctor_name}}
+      {% if appointment.status == "Pending" %}
 
-                </p>
+      <a href="/approve/{{appointment.id}}" class="btn btn-success">
+        Approve
+      </a>
 
-                <p>
+      <a href="/reject/{{appointment.id}}" class="btn btn-danger"> Reject </a>
 
-                    <strong>Specialization:</strong>
-                    {{appointment.specialization}}
+      {% endif %} {% if appointment.status == "Approved" %}
 
-                </p>
+      <a
+        href="/queue-control/{{appointment.doctor_id}}/{{appointment.date}}"
+        class="btn btn-primary"
+      >
+        Next Patient
+      </a>
 
-                <p>
-
-                    <strong>Date:</strong>
-                    {{appointment.date}}
-
-                </p>
-
-                <p>
-
-                    <strong>Time:</strong>
-                    {{appointment.time}}
-
-                </p>
-
-                <!-- STATUS -->
-
-                {% if appointment.status == "Approved" %}
-
-                    <span class="badge bg-success">
-
-                        Approved
-
-                    </span>
-
-                {% else %}
-
-                    <span class="badge bg-warning text-dark">
-
-                        Pending
-
-                    </span>
-
-                {% endif %}
-
-                <hr>
-
-                <!-- PENDING ACTIONS -->
-
-                {% if appointment.status == "Pending" %}
-
-                    <a
-                        href="/approve/{{appointment.id}}"
-                        class="btn btn-success"
-                    >
-
-                        Approve
-
-                    </a>
-
-                    <a
-                        href="/reject/{{appointment.id}}"
-                        class="btn btn-danger"
-                    >
-
-                        Reject
-
-                    </a>
-
-                {% endif %}
-
-                <!-- SHOW NEXT PATIENT ONLY ONCE -->
-
-                {% set queue_key =
-                    appointment.doctor_id|string
-                    + appointment.date|string
-                %}
-
-                {% if appointment.status == "Approved"
-                   and queue_key not in shown_queues %}
-
-                    <a
-                        href="/queue-control/{{appointment.doctor_id}}/{{appointment.date}}"
-                        class="btn btn-primary"
-                    >
-
-                        Next Patient
-
-                    </a>
-
-                    {% set _ = shown_queues.append(queue_key) %}
-
-                {% endif %}
-
-            </div>
-
-        </div>
-
+      {% endif %}
     </div>
+  </div>
 
-    {% endif %}
-
-{% endfor %}
-
+  {% endif %} {% endfor %}
 </div>
 
 {% endblock %}

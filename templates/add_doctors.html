@@ -1,27 +1,33 @@
-{% extends 'base.html' %}
+{% extends 'base.html' %} {% block content %}
 
-{% block content %}
+<h1 class="page-title">Add Doctor</h1>
 
-<h2>Add Doctor</h2>
+<div class="glass-card p-5">
+  <form method="POST">
+    <div class="mb-4">
+      <label class="form-label"> Doctor Name </label>
 
-<form method="POST">
+      <input
+        type="text"
+        name="name"
+        class="form-control form-control-lg"
+        required
+      />
+    </div>
 
-    <input type="text"
-           name="name"
-           placeholder="Doctor Name"
-           required>
+    <div class="mb-4">
+      <label class="form-label"> Specialization </label>
 
-    <input type="text"
-           name="specialization"
-           placeholder="Specialization"
-           required>
+      <input
+        type="text"
+        name="specialization"
+        class="form-control form-control-lg"
+        required
+      />
+    </div>
 
-    <button type="submit">
-
-        Add Doctor
-
-    </button>
-
-</form>
+    <button class="btn btn-primary">Add Doctor</button>
+  </form>
+</div>
 
 {% endblock %}

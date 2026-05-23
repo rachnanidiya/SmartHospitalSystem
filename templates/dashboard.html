@@ -1,203 +1,73 @@
-{% extends 'base.html' %}
+{% extends 'base.html' %} {% block content %}
 
-{% block content %}
-
-<h1 class="mb-4">
-
-    Welcome, {{name}}
-
-</h1>
-
-<!-- ADMIN DASHBOARD -->
-
-{% if session.get("role") == "admin" %}
+<h1 class="page-title">Welcome, {{name}}</h1>
 
 <div class="row g-4">
+  {% if session.get("role") == "admin" %}
 
-    <div class="col-md-4">
+  <div class="col-md-4">
+    <div class="glass-card p-4 h-100">
+      <h3 class="mb-3">Add Doctors</h3>
 
-        <div class="card shadow border-0 p-4">
+      <p class="text-muted">Add and manage hospital doctors.</p>
 
-            <h3>
-
-                Add Doctors
-
-            </h3>
-
-            <p>
-
-                Add and manage doctors.
-
-            </p>
-
-            <a
-                href="/add-doctor"
-                class="btn btn-dark"
-            >
-
-                Open
-
-            </a>
-
-        </div>
-
+      <a href="/add-doctor" class="btn btn-primary"> Open </a>
     </div>
+  </div>
 
-    <div class="col-md-4">
+  <div class="col-md-4">
+    <div class="glass-card p-4 h-100">
+      <h3 class="mb-3">Manage Appointments</h3>
 
-        <div class="card shadow border-0 p-4">
+      <p class="text-muted">Approve and manage patient queues.</p>
 
-            <h3>
-
-                Manage Appointments
-
-            </h3>
-
-            <p>
-
-                Approve, reject and manage queues.
-
-            </p>
-
-            <a
-                href="/manage-appointments"
-                class="btn btn-primary"
-            >
-
-                Open
-
-            </a>
-
-        </div>
-
+      <a href="/manage-appointments" class="btn btn-success"> Open </a>
     </div>
+  </div>
 
-    <div class="col-md-4">
+  <div class="col-md-4">
+    <div class="glass-card p-4 h-100">
+      <h3 class="mb-3">Live Queue</h3>
 
-        <div class="card shadow border-0 p-4">
+      <p class="text-muted">Monitor live token progression.</p>
 
-            <h3>
-
-                Live Queue
-
-            </h3>
-
-            <p>
-
-                Monitor running tokens.
-
-            </p>
-
-            <a
-                href="/live-queue"
-                class="btn btn-success"
-            >
-
-                View
-
-            </a>
-
-        </div>
-
+      <a href="/live-queue" class="btn btn-warning"> View </a>
     </div>
+  </div>
 
+  {% else %}
+
+  <div class="col-md-4">
+    <div class="glass-card p-4 h-100">
+      <h3 class="mb-3">Book Appointment</h3>
+
+      <p class="text-muted">Schedule appointments with doctors.</p>
+
+      <a href="/book" class="btn btn-primary"> Book Now </a>
+    </div>
+  </div>
+
+  <div class="col-md-4">
+    <div class="glass-card p-4 h-100">
+      <h3 class="mb-3">My Appointments</h3>
+
+      <p class="text-muted">Track tokens and waiting times.</p>
+
+      <a href="/appointments" class="btn btn-success"> Open </a>
+    </div>
+  </div>
+
+  <div class="col-md-4">
+    <div class="glass-card p-4 h-100">
+      <h3 class="mb-3">Live Queue</h3>
+
+      <p class="text-muted">Monitor current running tokens.</p>
+
+      <a href="/live-queue" class="btn btn-warning"> View </a>
+    </div>
+  </div>
+
+  {% endif %}
 </div>
-
-{% else %}
-
-<!-- PATIENT DASHBOARD -->
-
-<div class="row g-4">
-
-    <div class="col-md-4">
-
-        <div class="card shadow border-0 p-4">
-
-            <h3>
-
-                Book Appointment
-
-            </h3>
-
-            <p>
-
-                Schedule appointments with doctors.
-
-            </p>
-
-            <a
-                href="/book"
-                class="btn btn-primary"
-            >
-
-                Book Now
-
-            </a>
-
-        </div>
-
-    </div>
-
-    <div class="col-md-4">
-
-        <div class="card shadow border-0 p-4">
-
-            <h3>
-
-                My Appointments
-
-            </h3>
-
-            <p>
-
-                Track appointments and queue status.
-
-            </p>
-
-            <a
-                href="/appointments"
-                class="btn btn-success"
-            >
-
-                View
-
-            </a>
-
-        </div>
-
-    </div>
-
-    <div class="col-md-4">
-
-        <div class="card shadow border-0 p-4">
-
-            <h3>
-
-                Live Queue
-
-            </h3>
-
-            <p>
-
-                Check currently running tokens.
-
-            </p>
-
-            <a
-                href="/live-queue"
-                class="btn btn-info"
-            >
-
-                Open
-
-            </a>
-
-        </div>
-
-    </div>
-
-</div>
-
-{% endif %}
 
 {% endblock %}
