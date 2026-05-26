@@ -1,6 +1,7 @@
 venv/
 __pycache__/
 instance/
-*.pyc
 .env
-migrations/__pycache__/
+*.pyc
+*.sqlite3
+*.db
